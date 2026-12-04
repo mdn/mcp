@@ -111,7 +111,7 @@ jobs:
       # (submitted by the next step), but never applies the diff or runs code.
       - name: Claude code review
         id: review
-        uses: anthropics/claude-code-action@8ce9314fa9a404564fa7e954cd84f25bcba2b829 # v1.0.236
+        uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           anthropic_federation_rule_id: fdrl_01NjNUAm6hgd28kiXMTHpoja
@@ -125,6 +125,11 @@ jobs:
           # content as untrusted: it never checks out or executes the PR head,
           # and Claude is restricted to read-only inspection plus commenting.
           allowed_non_write_users: "*"
+          # Since v1.0.288 the action skips fork PRs unless opted in. Safe for
+          # the same reason as above: the PR head is never checked out or run.
+          allow_fork_prs: "true"
+          # The action rejects bot actors by default, failing on Dependabot PRs.
+          allowed_bots: "dependabot[bot]"
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
@@ -206,8 +211,15 @@ jobs:
             - Flag style preferences without clear coding standard violations
 
           # Restrict tools to inline commenting and read-only inspection - no code execution.
+          # --restricted confines file reads to the checkout, so an injected
+          # prompt cannot read runner files such as credentials.
           claude_args: >-
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Read,Grep,Glob"
+            --restricted
+            --tools "Read,Grep,Glob"
+            --strict-mcp-config
+            --permission-mode dontAsk
+            --settings '{"permissions":{"deny":["Read(./.git/**)"]}}'
             --json-schema '{"type":"object","properties":{"review_body":{"type":"string","description":"Non-inline review feedback; empty when there are no general findings"}},"required":["review_body"],"additionalProperties":false}'
 
       - name: Submit overall review
