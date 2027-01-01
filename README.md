@@ -24,6 +24,17 @@ claude mcp add --transport http mdn https://mcp.mdn.mozilla.net/
 
 Browser clients can connect directly using Streamable HTTP, without a CORS proxy.
 
+In [Agent Foundation (a13n)](https://a13n.dev/integrations/#mdn), MDN is listed as a built-in remote MCP preset. Harness UI YAML configuration:
+
+```yaml
+schema_version: "2"
+kind: mcp_server
+id: mcp-mdn
+name: MDN
+transport:
+  url: https://mcp.mdn.mozilla.net/
+```
+
 ## Using locally
 
 - Install dependencies: `npm install`
